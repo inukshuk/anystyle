@@ -1,3 +1,8 @@
+1.7.0 / 2026-12-26
+==================
+* Do not use shell for pdftotext (avoid command injection reported by Yanxiang Ma)
+* Switch to `whatlanganguage` Gem (optional) for language detection
+
 1.6.0 / 2025-05-11
 ==================
 * Added RIS output format (@ColorBlindHobbiest).
