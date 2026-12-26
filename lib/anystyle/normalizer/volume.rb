@@ -4,14 +4,19 @@ module AnyStyle
       @keys = [:volume, :pages, :date]
 
       VOLNUM_RX = '(\p{Lu}?\d+|[IVXLCDM]+)'
+      YEAR_RX = /([12]\d{3});|\(([12]\d{3})\)|\/([12]\d{3})/
 
       def normalize(item, **opts)
         map_values(item, [:volume]) do |_, volume|
           volume = StringUtils.strip_html volume
 
-          unless item.key?(:date)
-            unless volume.sub!(/([12]\d{3});|\(([12]\d{3})\)|\/([12]\d{3})/, '').nil?
-              append item, :date, $1 || $2 || $3
+          if volume =~ YEAR_RX
+            year = $1 || $2 || $3
+            append item, :date, year unless item.key?(:date)
+
+            # A different year may be an issue number, e.g., 321(1859)
+            if item[:date].any? { |date| date.include?(year) }
+              volume = volume.sub(YEAR_RX, '')
             end
           end
 

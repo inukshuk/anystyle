@@ -114,7 +114,17 @@ module AnyStyle
     end
 
     context "(item has date)" do
-      it "does not extract date"
+      it "does not extract date" do
+        ({
+          ['2008;2(3):', '2008.'] => { volume: ['2'], issue: ['3'], date: ['2008.'] },
+          ['2009;22', '(2009)'] => { volume: ['22'], date: ['(2009)'] },
+          ['494-495(2014):', 'May 2014'] => { volume: ['494-495'], date: ['May 2014'] },
+          ['Jg. 51, Heft 3/2000,', '2000'] => { volume: ['51'], issue: ['3'], date: ['2000'] },
+          ['321(1859):', '1999'] => { volume: ['321'], issue: ['1859'], date: ['1999'] }
+        }).each do |((volume, date), b)|
+          expect(n.normalize({ volume: [volume], date: [date] })).to eq(b)
+        end
+      end
     end
   end
 end
