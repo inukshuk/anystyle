@@ -1,3 +1,5 @@
+require 'open3'
+
 module AnyStyle
   module Utils
     def maybe_require(mod)
@@ -63,19 +65,19 @@ module AnyStyle
     module_function
 
     def pdf_to_text(path, pdftotext: 'pdftotext', **opts)
-      text = %x{#{pdftotext} #{pdf_opts(path, **opts).join(' ')} "#{path}" -}
-      raise "pdftotext failed with error code #{$?.exitstatus}" unless $?.success?
+      text, status = Open3.capture2(pdftotext, *pdf_opts(path, **opts), path, '-')
+      raise "pdftotext failed with error code #{status.exitstatus}" unless status.success?
       text.force_encoding(opts[:encoding] || 'UTF-8')
     end
 
     def pdf_info(path, pdfinfo: 'pdfinfo', **opts)
-      Hash[%x{#{pdfinfo} "#{path}"}.split("\n").map { |ln|
+      Hash[Open3.capture2(pdfinfo, path)[0].split("\n").map { |ln|
         ln.split(/:\s+/, 2)
       }]
     end
 
-    def pdf_info(path, pdfinfo: 'pdfinfo', **opts)
-      %x{#{pdfinfo} -meta "#{path}"}
+    def pdf_meta(path, pdfinfo: 'pdfinfo', **opts)
+      Open3.capture2(pdfinfo, '-meta', path)[0]
     end
 
     def pdf_page_size(path)
@@ -86,10 +88,10 @@ module AnyStyle
 
     def pdf_opts(path, layout: true, encoding: 'UTF-8', **opts)
       [
-        layout ? '-layout' : '',
-        opts[:crop] ? pdf_crop(path, opts[:crop]) : '',
-        '-eol unix',
-        "-enc #{encoding[/[\w-]+/]}",
+        *(layout ? ['-layout'] : []),
+        *(opts[:crop] ? pdf_crop(path, opts[:crop]) : []),
+        '-eol', 'unix',
+        '-enc', encoding[/[\w-]+/],
         '-q'
       ]
     end
@@ -112,7 +114,7 @@ module AnyStyle
         h = height - y + h if h < 0
       end
 
-      "-x #{x} -y #{y} -W #{w} -H #{h}"
+      ['-x', x.to_s, '-y', y.to_s, '-W', w.to_s, '-H', h.to_s]
     end
   end
 
