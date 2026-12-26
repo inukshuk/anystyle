@@ -1,21 +1,12 @@
 begin
   require 'simplecov'
+  SimpleCov.start
 rescue LoadError
   # ignore
 end
 
-begin
-  require 'debug'
-rescue LoadError
-  # ignore
-end
-
-$LOAD_PATH.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
-$LOAD_PATH.unshift(File.dirname(__FILE__))
-
-require 'rspec'
-require 'anystyle'
 require 'yaml'
+require 'anystyle'
 
 AnyStyle::Dictionary.defaults[:adapter] = :memory
 

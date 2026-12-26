@@ -12,3 +12,5 @@ Gemfile.lock
 .byebug_history
 /res/dev
 /res/finder
+/pkg
+*.gem

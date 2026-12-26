@@ -1,40 +1,7 @@
-require 'bundler'
-begin
-  Bundler.setup
-rescue Bundler::BundlerError => e
-  $stderr.puts e.message
-  $stderr.puts "Run `bundle install` to install missing gems"
-  exit e.status_code
-end
-require 'rake'
-require 'rake/clean'
+require 'bundler/gem_tasks'
 
-$:.unshift(File.join(File.dirname(__FILE__), './lib'))
-
-require 'anystyle/version'
-
-task :default
-task :build => [:clean] do
-  system 'gem build anystyle-parser.gemspec'
-end
-
-task :release => [:build] do
-  system "git tag #{AnyStyle::VERSION}"
-  system "gem push anystyle-parser-#{AnyStyle::VERSION}.gem"
-end
-
-task :check_warnings do
-  $VERBOSE = true
-  require 'anystyle/parser'
-
-  puts AnyStyle::VERSION
-end
-
-require 'rspec/core'
 require 'rspec/core/rake_task'
-RSpec::Core::RakeTask.new(:spec) do |spec|
-  spec.pattern = FileList['spec/**/*_spec.rb']
-end
+RSpec::Core::RakeTask.new(:spec)
 
 task :default => :spec
 
@@ -145,6 +112,3 @@ def report(stats, time)
     ]
   end
 end
-
-CLEAN.include('*.gem')
-CLEAN.include('*.rbc')

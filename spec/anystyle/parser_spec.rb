@@ -58,17 +58,20 @@ module AnyStyle
       }
 
       it 'returns a hash of label/segment pairs by default' do
-        expect(subject.parse(perec)[0]).to eq({
+        expected = {
           author: [{ family: 'Perec', given: 'Georges' }],
           title: ['A Void'],
           location: ['London'],
           publisher: ['The Harvill Press'],
           date: ['1995'],
           pages: ['108'],
-          language: 'en',
           scripts: ['Common', 'Latin'],
           type: 'book'
-        })
+        }
+        # Language detection is optional and depends on cld3
+        expected[:language] = 'en' if defined?(::CLD3)
+
+        expect(subject.parse(perec)[0]).to eq(expected)
       end
 
       it 'returns tagged dataset for wapiti format"' do

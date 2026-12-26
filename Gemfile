@@ -6,30 +6,24 @@ group :development, :test do
   #gem 'wapiti', github: 'inukshuk/wapiti-ruby'
   gem 'rake'
   gem 'rspec'
-  gem 'yaml'
+  gem 'debug', require: false
 end
 
 group :coverage do
-  gem 'simplecov', require: false
-  gem 'simplecov-lcov', require: false
-end
-
-group :debug do
-  gem 'debug', '>= 1.0.0', require: false
+  gem 'simplecov', '>= 1.3', require: false
 end
 
 group :profile do
-	gem 'ruby-prof', require: false
-	gem 'gnuplot', require: false
+  gem 'benchmark', require: false
+  gem 'ruby-prof', require: false
+  gem 'gnuplot', require: false
 end
 
 group :extra do
-	gem 'lmdb', platforms: :mri
   gem 'redis'
   gem 'redis-namespace'
-  gem 'edtf'
-  gem 'bibtex-ruby'
   gem 'citeproc'
+  gem 'edtf'
   gem 'unicode-scripts'
-  gem 'cld3'
+  gem 'cld3' if RUBY_VERSION < '3.5' # cld3 does not support Ruby 3.5+
 end

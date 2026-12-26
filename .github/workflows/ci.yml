@@ -1,50 +1,36 @@
 name: CI
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+permissions:
+  contents: read
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  ci:
-    name: ${{ matrix.ruby-version }} ${{ matrix.friendlyName }}-${{ matrix.arch }}
+  build:
     runs-on: ${{ matrix.os }}
-
     strategy:
+      fail-fast: false
       matrix:
-        ruby-version:
-          - "3.2"
-          - "3.3"
-          - "3.4"
         os:
           - ubuntu-latest
           - macos-latest
           - windows-latest
-        arch:
-          - x64
-        include:
-          - os: ubuntu-latest
-            friendlyName: Linux
-          - os: macos-latest
-            friendlyName: macOS
-          - os: windows-latest
-            friendlyName: Windows
-
+        ruby-version:
+          - "4.0"
+          - "3.4"
+          - "3.3"
+    env:
+      BUNDLE_WITHOUT: coverage:profile
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Setup Ruby and install bundle
-        uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
-      - name: Compile and run test
-        run: bundle exec rake
-      - name: Upload coverage results
-        if: matrix.ruby-version == '3.3'
-        continue-on-error: true
-        uses: coverallsapp/github-action@v2
-        with:
-          github-token: ${{ github.token }}
+      - run: bundle exec rake
