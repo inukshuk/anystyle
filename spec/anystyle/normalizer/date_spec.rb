@@ -81,10 +81,31 @@ module AnyStyle
     end
 
     it "combines partial dates" do
-      pending
-      expect(normalize(date: [
-        '(2017).', 'July);'
-      ])).to include({ date: ['2017-07'] })
+      ({
+        ['(2017).', 'July);'] => ['2017-07'],
+        ['July', '2017'] => ['2017-07'],
+        ['(2017).', '12 July,'] => ['2017-07-12'],
+        ['July,', 'c. 2017'] => ['2017-07~']
+      }).each do |(a, b)|
+        expect(normalize(date: a.map(&:dup))).to eq({ date: b })
+      end
+    end
+
+    it "does not combine other dates" do
+      ({
+        ['2017', '2018'] => ['2017', '2018'],
+        ['2017', 'July 2018'] => ['2017', '2018-07'],
+        ['May 2017', 'July'] => ['2017-05', 'July'],
+        ['2017', 'July 7-10'] => ['2017', 'July 7-10'],
+        ['2011', '11 March-27 November'] => ['2011', '11 March-27 November'],
+        ['2004', 'January–February'] => ['2004', 'January–February'],
+        ['1999', 'Sep; 23(1)'] => ['1999', 'Sep; 23(1'],
+        ['1999/2000', 'July'] => ['1999/2000', 'July'],
+        ['2017-03-01', 'July'] => ['2017-03-01', 'July'],
+        ['2017', 'July', '2018'] => ['2017', 'July', '2018']
+      }).each do |(a, b)|
+        expect(normalize(date: a.map(&:dup))).to eq({ date: b })
+      end
     end
 
     it "parses ad/bc dates"

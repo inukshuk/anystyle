@@ -4,6 +4,8 @@ module AnyStyle
       @keys = [:date]
 
       def normalize(item, **opts)
+        item[:date] = combine(item[:date]) if item.key?(:date)
+
         map_values(item) do |_, value|
           case
           when unknown?(value)
@@ -28,6 +30,24 @@ module AnyStyle
             end
           end
         end
+      end
+
+      # Combines a year with a separate month (and day)
+      def combine(dates)
+        return dates unless dates.length == 2
+
+        year = dates.find { |date| year_only?(date) }
+        month = dates.find { |date| month_only?(date) }
+
+        year && month ? ["#{year} #{month}"] : dates
+      end
+
+      def year_only?(date)
+        date =~ /\A\D*[012]\d{3}\D*\z/ && !extract_month_by_name(date)
+      end
+
+      def month_only?(date)
+        date =~ /\A[^\d\p{Pd}\/]*\d{0,2}[^\d\p{Pd}\/]*\z/ && extract_month_by_name(date)
       end
 
       def iso?(date)
