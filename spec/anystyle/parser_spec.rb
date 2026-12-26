@@ -65,11 +65,10 @@ module AnyStyle
           publisher: ['The Harvill Press'],
           date: ['1995'],
           pages: ['108'],
+          language: 'en',
           scripts: ['Common', 'Latin'],
           type: 'book'
         }
-        # Language detection is optional and depends on cld3
-        expected[:language] = 'en' if defined?(::CLD3)
 
         expect(subject.parse(perec)[0]).to eq(expected)
       end

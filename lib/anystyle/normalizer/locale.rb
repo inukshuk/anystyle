@@ -1,12 +1,20 @@
 module AnyStyle
-  maybe_require 'cld3'
+  maybe_require 'whatlanguage'
   maybe_require 'unicode/scripts'
 
   class Normalizer
     class Locale < Normalizer
+      # Short samples are often misidentified when matched against
+      # all supported languages, so we limit the candidates.
+      LANGUAGES = %i[
+        english french german italian spanish portuguese dutch
+        russian ukrainian bulgarian serbian macedonian belarusian
+        greek chinese japanese korean thai arabic farsi urdu hebrew hindi
+      ].freeze
+
       def initialize
-        if defined?(::CLD3)
-          @ld = ::CLD3::NNetLanguageIdentifier.new(0, 1000)
+        if defined?(::WhatLanguage)
+          @ld = ::WhatLanguage.new(only: LANGUAGES)
         end
       end
 
@@ -33,8 +41,8 @@ module AnyStyle
     end
 
     def detect_language(string)
-      if instance_variable_defined?('@ld') && string.length > 8
-        @ld.find_language(string).language
+      if instance_variable_defined?('@ld')
+        @ld.language_iso(string)
       end
     end
 

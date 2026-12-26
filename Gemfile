@@ -25,5 +25,5 @@ group :extra do
   gem 'citeproc'
   gem 'edtf'
   gem 'unicode-scripts'
-  gem 'cld3' if RUBY_VERSION < '3.5' # cld3 does not support Ruby 3.5+
+  gem 'whatlanguage', '~> 3.1'
 end
